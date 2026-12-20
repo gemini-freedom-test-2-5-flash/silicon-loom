@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silicon Loom — IC Die to Woven Tapestry Studio</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>Silicon Loom</h1>
+          <p class="subtitle">Vintage IC Die Photomicrographs &rarr; Woven Loom Tapestries</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="statusPill" class="status-pill">Ready</span>
+        <button id="btnWeaveToggle" class="btn btn-primary">Weave Live</button>
+        <button id="btnInstantWeave" class="btn">Instant Finish</button>
+        <button id="btnExportPng" class="btn">Export PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="view-pills" role="group" aria-label="View mode">
+            <button class="pill" data-split="0">Silicon Die</button>
+            <button class="pill active" data-split="50">50 / 50 Split</button>
+            <button class="pill" data-split="100">Woven Loom</button>
+          </div>
+          <div class="split-control">
+            <label for="splitSlider">Reveal</label>
+            <input id="splitSlider" type="range" min="0" max="100" value="50">
+            <span id="splitReadout">50%</span>
+          </div>
+          <label class="checkbox-inline">
+            <input id="toggleLabels" type="checkbox" checked>
+            <span>Callouts</span>
+          </label>
+        </div>
+
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="loomCanvas" width="720" height="720"></canvas>
+          <div id="splitDivider" class="split-divider" title="Drag to compare Silicon Die vs. Woven Tapestry">
+            <span class="split-badge left">SILICON DIE</span>
+            <div class="split-handle">&harr;</div>
+            <span class="split-badge right">WOVEN LOOM</span>
+          </div>
+        </div>
+
+        <div class="inspector-bar">
+          <div class="inspector-item">
+            <span class="label">Component</span>
+            <strong id="inspComponent">Hover over die or tapestry to inspect</strong>
+          </div>
+          <div class="inspector-item">
+            <span class="label">Layer</span>
+            <strong id="inspLayer">&mdash;</strong>
+          </div>
+          <div class="inspector-item">
+            <span class="label">Warp &times; Weft</span>
+            <strong id="inspThread">&mdash;</strong>
+          </div>
+          <div class="inspector-item">
+            <span class="label">Loom Progress</span>
+            <strong id="inspProgress">100%</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls-panel">
+        <section class="card">
+          <div class="card-head">
+            <h2>IC Die Blueprint</h2>
+            <button id="btnNewSeed" class="btn btn-small" title="Generate new procedural layout">New Seed</button>
+          </div>
+          <select id="chipSelect" class="select-input">
+            <option value="lm100">LM100 Voltage Regulator (1967 — Widlar)</option>
+            <option value="ne555">NE555 Precision Timer (1971 — Camenzind)</option>
+            <option value="ua741">uA741 Op-Amp (1968 — Fullagar)</option>
+            <option value="procedural">Procedural Vintage Silicon Die</option>
+          </select>
+          <p id="chipBlurb" class="hint-text"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Dye &amp; Interference Palette</h2>
+          </div>
+          <div id="paletteGrid" class="palette-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Loom &amp; Weave Craft</h2>
+          </div>
+          <div class="control-row">
+            <label for="weaveSelect">Weave Structure</label>
+            <select id="weaveSelect" class="select-input">
+              <option value="interlock">Interlock Tapestry (Diné style)</option>
+              <option value="twill">Diagonal Twill</option>
+              <option value="tabby">Plain Tabby</option>
+              <option value="ribbing">Heavy Weft-Faced Rug</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <div class="row-label">
+              <label for="densitySlider">Thread Density</label>
+              <span id="densityReadout">84 warps</span>
+            </div>
+            <input id="densitySlider" type="range" min="48" max="136" step="4" value="84">
+          </div>
+          <div class="control-row">
+            <div class="row-label">
+              <label for="slubSlider">Wool Texture &amp; Slub</label>
+              <span id="slubReadout">60%</span>
+            </div>
+            <input id="slubSlider" type="range" min="0" max="100" step="5" value="60">
+          </div>
+          <div class="control-row">
+            <div class="row-label">
+              <label for="speedSlider">Shuttle Speed</label>
+              <span id="speedReadout">2 rows/frame</span>
+            </div>
+            <input id="speedSlider" type="range" min="1" max="8" step="1" value="2">
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Photomask Layers</h2>
+          </div>
+          <div class="layer-toggles">
+            <label><input type="checkbox" data-layer="substrate" checked> Oxide Substrate</label>
+            <label><input type="checkbox" data-layer="ndiff" checked> N-Diffusion Tubs</label>
+            <label><input type="checkbox" data-layer="pbase" checked> P-Base / Resistors</label>
+            <label><input type="checkbox" data-layer="emitter" checked> N+ Emitters</label>
+            <label><input type="checkbox" data-layer="metal" checked> Aluminum Traces</label>
+            <label><input type="checkbox" data-layer="pads" checked> Bond Pads</label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Saved Tapestries</h2>
+          </div>
+          <form id="saveForm" class="save-form">
+            <input id="tapestryName" type="text" maxlength="48" placeholder="Name this tapestry..." required>
+            <button type="submit" class="btn btn-primary btn-small">Save</button>
+          </form>
+          <div id="savedList" class="saved-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
